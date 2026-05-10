@@ -18,7 +18,7 @@ Built for personal research: technicals, fundamentals, signals, backtests, and r
 ## Roadmap
 
 - [x] **M1 — Project scaffolding** — package layout, CLI skeleton, tooling, CI ✅
-- [ ] **M2 — Data ingestion** — providers for US & BMV (yfinance, BMV public data), local SQLite cache
+- [x] **M2 — Data ingestion** — yfinance + Banxico SIE clients, curated watchlists, local SQLite cache ✅
 - [ ] **M3 — Technical indicators** — moving averages, RSI, MACD, Bollinger, ATR, ADX
 - [ ] **M4 — Fundamental analysis** — ratios, growth, valuation snapshots
 - [ ] **M5 — FIBRAs module** — Mexican REIT-specific metrics (NOI, FFO, AFFO, distribution yield)
@@ -50,6 +50,20 @@ Run with module syntax:
 uv run python -m investolab hello
 ```
 
+Pull a year of SIC ETF prices into your local SQLite cache:
+
+```bash
+uv run investolab fetch --watchlist SIC_ETFS --days 365
+uv run investolab db-status
+```
+
+Refresh Banxico macro series (Cetes 28d, USDMXN FIX):
+
+```bash
+cp .env.example .env  # then add your BANXICO_TOKEN
+uv run investolab fetch-macro
+```
+
 Run the test & quality suite:
 
 ```bash
@@ -57,6 +71,38 @@ uv run pytest
 uv run ruff check src/ tests/
 uv run mypy --strict src/
 ```
+
+---
+
+## Data sources
+
+| Source       | Coverage                                    | Latency     | TTL cache | Credentials                   |
+| ------------ | ------------------------------------------- | ----------- | --------- | ----------------------------- |
+| yfinance     | US equities & ETFs, BMV (`.MX`), SIC ETFs   | EOD prices  | n/a       | none                          |
+| yfinance.info | US/MX fundamentals (PE, PB, ROE, etc.)     | daily-ish   | 24h       | none                          |
+| Banxico SIE  | Cetes 28d (SF43936), USDMXN FIX (SF43718)   | end of day  | 24h       | `BANXICO_TOKEN` (free, optional) |
+
+Without `BANXICO_TOKEN`, the macro fetcher returns clearly-flagged static
+fallback values (`source=BANXICO_FALLBACK`) so dependent code keeps working.
+Get a free token at <https://www.banxico.org.mx/SieAPIRest/service/v1/token>.
+
+---
+
+## Watchlists
+
+Five curated, hand-picked lists (see `src/investolab/data/universe.py`):
+
+| Name        | Count | Notes                                                              |
+| ----------- | ----- | ------------------------------------------------------------------ |
+| `MX_STOCKS` | 20    | BMV blue chips (WALMEX, GFNORTEO, FEMSAUBD, AMXB, GMEXICOB, …)     |
+| `MX_FIBRAS` | 11    | Active Mexican REITs (FUNO11, FIBRAPL14, FMTY14, TERRA13, …)       |
+| `SIC_ETFS`  | 14    | Foreign ETFs cross-listed on the BMV's SIC (IVV, VOO, QQQ, …)      |
+| `US_STOCKS` | 20    | Large-cap US (AAPL, MSFT, GOOGL, AMZN, NVDA, BRK-B, …)             |
+| `US_ETFS`   | 8     | Broad US ETFs (SPY, QQQ, VTI, VEA, VWO, AGG, BND, GLD)             |
+
+Use any list with `investolab fetch --watchlist <NAME>`. Names are
+case-insensitive. Known yfinance/listing divergences are tracked in
+[`docs/known-issues.md`](docs/known-issues.md).
 
 ---
 
