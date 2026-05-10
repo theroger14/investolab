@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "investolab"
-version = "0.1.0"
+version = "0.2.0"
 description = "Quantitative analysis CLI for US and Mexican (BMV) stocks, ETFs, and FIBRAs."
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -38,6 +38,10 @@ dependencies = [
     "pydantic>=2.6.0",
     "python-dotenv>=1.0.1",
     "sqlite-utils>=3.36",
+    "yfinance>=0.2.40",
+    "tenacity>=8.2.0",
+    "requests>=2.31.0",
+    "pandas>=2.2.0",
 ]
 
 [project.optional-dependencies]
@@ -47,6 +51,8 @@ dev = [
     "ruff>=0.4.0",
     "mypy>=1.10.0",
     "pre-commit>=3.7.0",
+    "pandas-stubs>=2.2.0",
+    "types-requests>=2.31.0",
 ]
 
 [project.scripts]
@@ -114,8 +120,12 @@ warn_unused_ignores = true
 files = ["src", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["sqlite_utils.*"]
+module = ["yfinance.*"]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_decorators = false
 
 # ---------------------------------------------------------------------------
 # Pytest / Coverage

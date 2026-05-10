@@ -72,8 +72,9 @@ dmypy.json
 *.sqlite
 *.sqlite3
 *.db
-data/
+/data/
 !src/investolab/data/
+!tests/data/
 
 # ----------------------------------------------------------------------------
 # Jupyter
