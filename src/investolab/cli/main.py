@@ -8,6 +8,7 @@ from rich.panel import Panel
 from rich.text import Text
 
 from investolab import __version__
+from investolab.cli.data_cmd import db_status_cmd, fetch_cmd, fetch_macro_cmd
 
 console = Console()
 
@@ -43,6 +44,11 @@ def hello() -> None:
     )
     console.print(banner_text)
     console.print(Panel(body, border_style="cyan", expand=False))
+
+
+cli.add_command(fetch_cmd)
+cli.add_command(fetch_macro_cmd)
+cli.add_command(db_status_cmd)
 
 
 if __name__ == "__main__":
