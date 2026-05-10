@@ -13,7 +13,7 @@ needed by the upcoming fundamental-analysis milestone.
 
 from __future__ import annotations
 
-from typing import Literal, cast
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -546,10 +546,11 @@ def get_watchlist(name: str) -> list[Ticker]:
         If ``name`` is not one of the five registered watchlists.
     """
     key = name.upper()
-    if key not in WATCHLISTS:
-        valid = ", ".join(WATCHLISTS)
-        raise KeyError(f"Unknown watchlist {name!r}. Choose one of: {valid}")
-    return list(WATCHLISTS[cast(WatchlistName, key)])
+    for registered, tickers in WATCHLISTS.items():
+        if registered == key:
+            return list(tickers)
+    valid = ", ".join(WATCHLISTS)
+    raise KeyError(f"Unknown watchlist {name!r}. Choose one of: {valid}")
 
 
 def get_all_tickers() -> list[Ticker]:

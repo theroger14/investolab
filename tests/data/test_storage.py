@@ -20,7 +20,7 @@ from investolab.data.storage import (
 )
 
 
-@pytest.fixture()
+@pytest.fixture
 def store(tmp_path: Path) -> Storage:
     return Storage(tmp_path / "test.sqlite")
 
